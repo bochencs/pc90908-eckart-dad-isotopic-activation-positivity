@@ -1,0 +1,12 @@
+=== python3 -I -B bounds.py ===
+parameters, mass ratio and Taylor derivative passed
+Legendre nodes and weights lie within 1.2e-16 relative error of binary64 values
+relative Gauss bound 5.618896710433208e-12 and endpoint tail bounds passed
+certified interval series and error absorption passed
+outer tail allowances and activation-energy conversion passed
+=== python3 -I -B coverage.py ===
+164 slabs, 10797488 visits, 5399236 leaves, 3460861127 bins
+=== sample C++17 build & slabs [-146,-144) ===
+slab -146 visited 45856 leaves 22931 failed 0 bins 12498666
+slab -145 visited 45448 leaves 22727 failed 0 bins 12339335
+slabs [-146,-144) failed 0

@@ -1,0 +1,188 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[pdfcreator={},pdfproducer={},pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},hidelinks,bookmarks=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\emergencystretch=1.5em
+
+\title{\textbf{Strict Positivity of the Total Isotopic Activation-Energy Difference in the Barrier-Collapse Eckart Model}}
+\author{Bo Chen\\
+\small University of Hong Kong}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve OpenRSI Physics Problem \texttt{PC-90908} in favor of Alternative~(A): throughout the entire closed physical parameter domain $\mathcal{D}$ of the barrier-collapse symmetric Eckart tunneling model coupled to a classical harmonic donor--acceptor distance (DAD) mode at fixed force constant $K = k_B T_0 / \sigma_R^2$ (retaining the entire barrier-collapse region $R \le R_c$ with unit transmission), the total isotopic activation-energy difference $\Delta E_a(\sigma_R) = E_a^{\mathrm{D}} - E_a^{\mathrm{H}}$ is strictly positive. Using a finite, outward-rounded IEEE-754 binary64 interval-arithmetic subdivision across all $164$ slabs in $\log h$ ($5{,}399{,}236$ certified terminal boxes, $0$ failures) coupled with exact rational verification of all quadrature nodes, weights, physical-constant enclosures, Taylor remainders, and tail bounds, we prove $\beta \Delta E_a > 10^{-5}$ uniformly on $\mathcal{D}$, yielding the conservative uniform bound $\Delta E_a > 4.96 \times 10^{-6}\,\mathrm{kcal/mol}$. The optional follow-up question regarding the number of interior extrema of $\sigma_R \mapsto \Delta E_a(\sigma_R)$ is left open.
+\end{abstract}
+
+\section{Dimensionless Reduction to Two Conditional Energy Means}
+
+Let $d = R_0 - R_c > 0$ and define at the reference temperature $T_0$ ($\beta = (k_B T_0)^{-1}$) the dimensionless parameters
+\[
+  q = \frac{\sigma_R}{d}, \qquad
+  b = \log(\beta V_0(R_0)), \qquad
+  h = \frac{2 m_{\mathrm{H}} L^2}{\beta \hbar^2}, \qquad
+  \rho = \frac{m_{\mathrm{D}}}{m_{\mathrm{H}}} = \frac{2014102}{1007825}.
+\]
+The physical parameter domain $\mathcal{D}$ ($p \in [1,3]$, $R_c = 2.4\,\text{\AA}$, $L \in [0.10, 0.30]\,\text{\AA}$, $R_0 \in [2.5, 3.5]\,\text{\AA}$, $T_0 \in [250, 350]\,\mathrm{K}$, $\sigma_R \in [0, 0.40]\,\text{\AA}$, $V_0(R_0) \in [0.5, 40]\,\mathrm{kcal/mol}$) is enclosed inside the dyadic box
+\begin{equation}\label{eq:box}
+  0 \le q \le 4, \qquad
+  -\frac{3}{8} \le b \le \frac{141}{32}, \qquad
+  1 \le p \le 3, \qquad
+  -\frac{146}{64} \le \log h \le \frac{18}{64}.
+\end{equation}
+Indeed, from the SI constants $k_B = 1.380649 \times 10^{-23}\,\mathrm{J/K}$, $h_{\mathrm{P}} = 6.62607015 \times 10^{-34}\,\mathrm{J\cdot s}$, $N_A = 6.02214076 \times 10^{23}\,\mathrm{mol}^{-1}$, $1\,\mathrm{kcal} = 4184\,\mathrm{J}$, and $1\,\mathrm{amu} \in [1.66053, 1.66055] \times 10^{-27}\,\mathrm{kg}$, the molar gas constant lies in $(0.001987, 0.001988)\,\mathrm{kcal/(mol\cdot K)}$ and $h/(T_0 L^2) \in (0.04154, 0.04157)\,\mathrm{K^{-1}\,\text{\AA}^{-2}}$, which strictly imply~\eqref{eq:box} (verified in exact rational arithmetic by \texttt{bounds.py}).
+
+Set $x = \beta E$, $u = (R - R_0)/\sigma_R$, $y = 1 + q u$, and $t = e^b (y_+)^p$, where $y_+ = \max(0, y)$. For $g \in \{h, \rho h\}$, define
+\[
+  S(v) = \sinh^2(\pi\sqrt{v}), \qquad
+  C(w) = \cosh^2\!\left(\pi\sqrt{w - \tfrac{1}{4}}\right), \qquad
+  P_g(x, t) = \frac{S(gx)}{S(gx) + C(gt)},
+\]
+where the entire power series of $C$ yields $\cos^2(\pi\sqrt{\frac{1}{4} - w})$ for $w < \frac{1}{4}$, and $P_g(x, 0) = 1$. Define the fixed-$R$ moments and their isotope difference
+\[
+  (K_g, M_g) = \int_0^\infty (1, x)\,e^{-x} P_g(x, t)\,dx, \qquad
+  D = (K_{\rho h}, M_{\rho h}), \qquad
+  A = (K_h, M_h) - D,
+\]
+writing $K_J, M_J$ for the components of $J \in \{D, A\}$ and $m_J = M_J / K_J$ where $K_J > 0$. We do \emph{not} assume $P_h(x, t) \ge P_{\rho h}(x, t)$ pointwise. Integrating over $u \in \mathbb{R}$, set
+\[
+  Z_J = \int_{\mathbb{R}} K_J\,e^{-u^2/2}\,du, \qquad
+  W_J = \int_{\mathbb{R}} \left(M_J + \tfrac{1}{2}u^2 K_J\right) e^{-u^2/2}\,du.
+\]
+Prior to the change of variables, the thermally averaged rate at fixed force constant $K$ carries a common isotope-independent factor proportional to $\beta^{3/2}$ multiplying $\iint P_L(E, R)\,e^{-\beta(E + K(R-R_0)^2/2)}\,dE\,dR$. Since $0 \le P_L \le 1$, differentiation under the integral sign is dominated by a quadratic polynomial times the exponential at $\beta/2$, giving
+\begin{equation}\label{eq:dea}
+  \beta \Delta E_a = \frac{W_D}{Z_D} - \frac{W_D + W_A}{Z_D + Z_A}.
+\end{equation}
+At $q = 0$ ($\sigma_R = 0$), an independent standard Gaussian variable $u$ adds the identical constant $\frac{1}{2}$ to both energy means, so~\eqref{eq:dea} remains exact at $q = 0$.
+
+On each terminal subbox of~\eqref{eq:box}, the certified computation verifies the existence of a real separating threshold $T$ satisfying
+\begin{equation}\label{eq:sep}
+  Z_D > 0, \qquad Z_A > 0, \qquad W_D - T Z_D > 0, \qquad T Z_A - W_A > 0,
+\end{equation}
+which immediately implies $\beta \Delta E_a > 0$ via~\eqref{eq:dea} and quantitatively yields
+\begin{equation}\label{eq:quant}
+  \beta \Delta E_a
+  = \frac{Z_A(W_D - T Z_D)/Z_D + (T Z_A - W_A)}{Z_D + Z_A}
+  \ge \frac{Z_A r_D / Z_D + r_A}{Z_D + Z_A}
+\end{equation}
+for certified positive lower bounds $r_D \le W_D - T Z_D$ and $r_A \le T Z_A - W_A$. Separating $A = H - D$ avoids subtracting two nearly equal full isotope means with independent numerical errors.
+
+\section{Certified Energy Integration and Cell Enclosures}
+
+For each of the $164$ slabs in $\log h$ of width $1/64$, we precompute certified bounds for $(K_J, m_J)$ ($J \in \{D, A\}$) on each of the $1536$ cells of width $1/128$ covering $-7 \le \log t \le 5$.
+
+\subsection{Uniform Gauss--Legendre Remainder}
+
+Under $z = \sqrt{x}$, we apply the $8$-point Gauss--Legendre rule on each panel of a partition of $[2^{-28}, 16]$ with panel length $l \le \min(a/16, 1/32)$ from left endpoint $a$ (shortened at $16$). The integrands are
+\[
+  F_j(z) = 2 z^{1 + 2j} e^{-z^2} P_g(z^2, t), \qquad j \in \{0, 1\}.
+\]
+For any real $z$ in a panel, consider the disk $|\zeta - z| \le r = \min(z/8, 1/16)$, so $l/r \le 1/2$ in exact arithmetic (and $l/r \le 0.501$ after floating-point rounding of panel endpoints, verified at runtime). Set $w = \pi\sqrt{g}\,z$. Since $\pi\sqrt{g} < 5.2$ throughout~\eqref{eq:box}, the imaginary part of $\pi\sqrt{g}\,\zeta$ has magnitude at most $v = \min(w/8, 0.325)$. Throughout the disk,
+\[
+  \coth(7w/8)\tan v \le \left(1 + \frac{8}{7w}\right) 1.05 v < \frac{1}{2},
+\]
+so $\mathrm{Re}\,\sinh^2(\pi\sqrt{g}\,\zeta) > 0$, excluding poles of $P_g(\zeta^2, t)$ inside the disk. Using $|\sinh z| \le \sinh |z|$ and $\coth s \le 1 + 1/s$, we obtain $|\sinh^2(\pi\sqrt{g}\,\zeta)| \le ((9/8)e^{0.325})^2 S(g z^2)$, and $|S + C| \ge (|S| + C)/\sqrt{2}$ gives $|P_g(\zeta^2, t)| \le 4 P_g(z^2, t)$. Combined with $|\zeta/z|^{1+2j} \le (9/8)^3$ and $|e^{z^2-\zeta^2}| \le e^{2zr+r^2}$, we obtain $|F_j(\zeta)| \le 50 F_j(z)$. Since $\log F_j$ varies by less than $3$ across a panel, Cauchy's estimate and the degree-$15$ Hermite remainder for $8$-point Gauss--Legendre quadrature give relative error per panel at most
+\[
+  \frac{50 e^3}{17 \binom{16}{8}^2}\,(l/r)^{16} < 5.62 \times 10^{-12} < 10^{-11}.
+\]
+By monotonicity of $P_g(x, t)$ in $x$, the omitted lower energy integral on $[0, 2^{-56}]$ is at most $2^{-56} P_g(1, t) \le e^2 2^{-56} I_j$, since $I_j \ge e^{-2} P_g(1, t)$ from $x \in [1, 2]$. The omitted upper tail on $[256, \infty)$ is bounded by $257 e^{-256} < 10^{-108}$.
+
+\subsection{Log-Parameter Perturbation Inside Each Cell}
+
+At a cell midpoint, let $G = \partial_{\log(gx)} \log S(gx) = \pi\sqrt{gx}\coth(\pi\sqrt{gx})$ and $L_c = \partial_{\log(gt)} \log C(gt) = \pi^2 gt\,\frac{\sinh r / r}{\cosh r}$ with $r^2 = \pi^2(gt - 1/4)$. The infinite products
+\[
+  S(v) = \pi^2 v \prod_{n \ge 1}\left(1 + \frac{v}{n^2}\right)^2, \qquad
+  C(w) = \pi^2 w^2 \prod_{n \ge 1}\left(1 + \frac{w}{n(n+1)}\right)^2
+\]
+show that both $G$ and $L_c$ are positive and satisfy $0 \le \partial_{\log(gx)} G \le G$ and $0 \le \partial_{\log(gt)} L_c \le L_c$. Setting $d_h = 1/128$, $d_t = 1/256$ and shifts $|\xi| \le d_h$, $|\eta| \le d_t$, Taylor's theorem with $\exp(d_h + d_t)/2 < 0.51 < 0.511$ bounds the change in log-odds $\log(S/C)$ by $(G - L_c)\xi - L_c\eta + R$ with $|R| \le B = 0.511\{G d_h^2 + L_c(d_h + d_t)^2\}$. Putting $Y = |G - L_c|d_h + L_c d_t + B$ (asserted $< 1.1$ at every node), logistic derivative bounds yield nonlinear error in $P_g$ at most
+\[
+  P_g(1 - P_g)\left(B + \frac{Y^2}{2(1 - Y/2)^2}\right).
+\]
+Because the log-odds shift by at most $1.1$ at every node, every shifted quadrature sum $Q$ satisfies $Q \le e^{1.1} Q_0$, where $Q_0$ is the cell-midpoint quadrature. Absorbing the relative quadrature and lower-tail error $\alpha = 5.62 \times 10^{-12} + e^2 2^{-56}$ via $|I - Q| \le \alpha I + 257 e^{-256}$ yields $|I - Q| \le 10^{-9} Q_0 + 10^{-107}$. For the isotope difference $A = H - D$, we subtract the affine terms before taking absolute values and add the remainder radii. Writing $K = k + a\xi + b'\eta \pm U$ and $M = m + c\xi + d'\eta \pm V$ with $\varepsilon = |a|d_h + |b'|d_t + U < k$, subtracting $(m/k)K$ before dividing yields the sharp conditional-energy bound
+\[
+  \left|\frac{M}{K} - \frac{m}{k}\right| \le \frac{|c - (m/k)a|\,d_h + |d' - (m/k)b'|\,d_t + V + |m/k|U}{k - \varepsilon}.
+\]
+
+\section{Certified Integration Over Donor--Acceptor Distance}
+
+Write $\tau = u^2/2$ for the outer harmonic energy. For each $J \in \{D, A\}$, we construct nonnegative surrogate masses and accumulate absolute error totals $(\delta_k, \delta_m)$ for mass and total moment.
+
+\subsection{Energy Table Cutoffs and Dyadic Range Lookups}
+
+From the infinite product for $C$, both $K_g$ and $M_g$ are nonincreasing in $t$. The program asserts $K_A > 0$ on every cell of the table and $m_A \ge 0$ on both endpoint cells ($\log t = -7$ and $\log t = 5$). Hence at both cutoffs $t_- = e^{-7}$ and $t_+ = e^5$, $K_{\mathrm{H}} \ge K_{\mathrm{D}}$ and $M_{\mathrm{H}} \ge M_{\mathrm{D}}$ hold without assuming pointwise isotope ordering anywhere else:
+\begin{itemize}
+  \item For $0 \le t < t_-$, replace $D$ by $(1, 1)$ and $A$ by $(0, 0)$, charging error bounds $(1 - K_D(t_-), 1 - M_D(t_-))$ to both $D$ and $A$.
+  \item For $t \ge t_+$, replace both $D$ and $A$ by $(0, 0)$, charging error bounds $(K_{\mathrm{H}}(t_+), M_{\mathrm{H}}(t_+))$ to both.
+\end{itemize}
+For any bin crossing a cutoff, the full cutoff error is charged and the replacement state is included in the bin enclosure. Any contiguous cell range of length $N$ is covered in $O(1)$ time by combining two dyadic blocks of length $2^{\lfloor \log_2 N \rfloor}$.
+
+\subsection{Narrow and Wide Distance Regimes}
+
+\paragraph{Narrow regime ($0 \le q \le 3/16$).}
+Integrate in $u \in [-16, 16]$ with uniform bin width $1/s$ ($s \in \{8, 16, 32, 64, 128\}$). By the midpoint remainder, the Gaussian bin weight lies within $e^{-\tau_-}(1 + 2\tau_+)/(24 s^3)$ of $e^{-(l+r)^2/8}/s$, while the omitted tails $|u| > 16$ have combined mass and moment below $10^{-53}$. The range of $y_+ = \max(0, 1 + qu)$ is clipped from below at $2^{-32}$ before taking logarithms; since $141/32 - 32\log 2 < -17 < -7$, every $y \le 2^{-32}$ (including the entire barrier-collapse region $y \le 0$) falls strictly into the low-barrier replacement branch.
+
+\paragraph{Wide regime ($3/16 \le q \le 4$).}
+Multiply $Z_J, W_J$ and their errors by the common factor $q > 0$, leaving~\eqref{eq:dea} unchanged, so the measure becomes $e^{-\tau}\,dy$ with $\tau = (y - 1)^2/(2q^2)$. On the collapsed half-line $y \le 0$, $A$ vanishes identically, while putting $a = 1/q$ and $J_n(a) = \int_0^\infty v^n e^{-av - v^2/2}\,dv$ yields the exact $D$ mass and conditional total energy
+\[
+  q e^{-a^2/2} J_0(a), \qquad \frac{3}{2} + \frac{a}{2 J_0(a)},
+\]
+monotone in $q$ and $a$ respectively, with $J_0(a)$ rigorously bracketed by the alternating continued-fraction convergents $J_n/J_{n-1} = n/(a + J_{n+1}/J_n)$ at orders $255$ (lower) and $256$ (upper). On $y > 0$, bins of width $1/s$ in $\log y \in [-12, 5]$ use exact width $e^r - e^l$ and density bounds on $e^{-\tau}$. The omitted strip $0 < y < e^{-12}$ has mass at most $6.2 \times 10^{-6}\exp(-0.49998/q_+^2)$ (multiplied by $1 + 1/(2q_-^2)$ for moment), the right tail $y > e^5$ has $u > 36$, and bins skipped at $\tau_- > 125$ cost at most $150 \cdot 126 e^{-125} < 10^{-49}$; all tail omissions are absorbed into the initial $10^{-48}$ error accumulator.
+
+\section{Box Certification, Arithmetic Rigor, and Main Result}
+
+Given bin mass intervals $B_i$ and lower energy bounds $E_i$ for $D$ (upper energy bounds $E_i$ for $A$), put $\sigma = 1$ for $D$ and $\sigma = -1$ for $A$. For any real threshold $T$,
+\[
+  Z \in \sum_i B_i + [-\delta_k, \delta_k], \qquad
+  \sigma(W - T Z) \ge \sum_i \min_{v \in B_i} \sigma(E_i - T) v - \delta_m - |T|\delta_k.
+\]
+A heuristic proposes $T$ but plays no logical role in validation: certification requires strict positivity of both mass lower bounds and of both residual lower bounds $r_D, r_A$, followed by verifying that the lower endpoint of~\eqref{eq:quant} exceeds the binary64 literal $1.01 \times 10^{-5} > 10^{-5}$.
+
+The single-file C++17 prover \texttt{certified.cpp} uses IEEE-754 binary64 arithmetic in round-to-nearest mode (asserted at runtime via \texttt{fegetround() == FE\_TONEAREST}, compiled with \texttt{-ffp-contract=off} and assertions enabled) and makes \emph{no} calls to library \texttt{exp}, \texttt{log}, or trigonometric functions. Every elementary operation contributing to a bound is enlarged outward by $x \mapsto x \pm 2^{-49}(|x| + 10^{-280})$ (providing $> 15$ ulps on normal numbers and $> 10^{-295}$ on subnormals, with $|x| < 10^{200}$ asserted throughout). Elementary functions are evaluated by explicit polynomial series with rationally verified remainder bounds (\texttt{bounds.py}): range-reduced degree-$15$ Taylor series for $\exp$ ($< 10^{-20}$), odd $\operatorname{atanh}$ series through degree $29$ for $\log$ ($< 10^{-14}$), and entire degree-$180$ series for $\cosh\sqrt{z}$ and $\sinh(\sqrt{z})/\sqrt{z}$ ($< 10^{-67}$ on $|z| \le 7200$).
+
+\begin{theorem}[Global Positivity on $\mathcal{D}$]\label{thm:main}
+For every parameter tuple $(p, L, R_0, c, T_0, \sigma_R) \in \mathcal{D}$ in the barrier-collapse Eckart model of \texttt{PC-90908},
+\[
+  \beta \Delta E_a > 10^{-5}, \qquad
+  \Delta E_a > 4.96 \times 10^{-6}\,\mathrm{kcal/mol}.
+\]
+Hence Alternative~(A) holds across the entire closed parameter domain $\mathcal{D}$.
+\end{theorem}
+
+\begin{proof}
+Each of the $164$ slabs in $\log h \in [-146/64, 18/64]$ starts with the full $(p, b)$ rectangle $[1,3] \times [-3/8, 141/32]$ and six closed intervals covering $q \in [0, 4]$ with breakpoints $0, 3/16, 1/4, 1/2, 1, 2, 4$. Every recursive split bisects a box into two closed children sharing an exact dyadic midpoint. Running \texttt{certified.cpp} (SHA-256 \texttt{a050d615423c...}) across all $164$ slabs terminates with exit code~$0$ and zero failures (\texttt{certified.log}, SHA-256 \texttt{96cad5a45446...}), visiting $10{,}797{,}488$ tree nodes ($5{,}399{,}236$ certified terminal leaves, $3{,}460{,}861{,}127$ outer bins), verified for complete slab coverage and binary-tree accounting ($\text{visits} = 2\cdot\text{leaves} - 6$) by \texttt{coverage.py}. Multiplying $\beta \Delta E_a > 10^{-5}$ by $k_B T_0 > 0.001987 \times 250\,\mathrm{kcal/mol}$ yields $\Delta E_a > 4.96 \times 10^{-6}\,\mathrm{kcal/mol}$.
+\end{proof}
+
+\begin{remark}
+This theorem settles the sign of the total isotopic activation-energy difference $\Delta E_a(\sigma_R)$ on $\mathcal{D}$ while permitting either sign for the DAD-sampling shift $\Delta E_a(\sigma_R) - \Delta E_a(0)$. The optional follow-up question regarding monotonicity or unimodality of $\sigma_R \mapsto \Delta E_a(\sigma_R)$ is not decided here.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{DeGroot2026}
+N.~DeGroot, P.~Adhikari, B.~Pokhrel, G.~Singh, and Y.~Lu,
+``Donor--Acceptor Separation Augments Temperature Dependence of Kinetic Isotope Effects in NADH Model Hydride Transfer Reactions: Mimicking Enzyme versus Mutant Dynamics,''
+\emph{J.\ Phys.\ Chem.\ B} \textbf{130}(28), 7206--7214 (2026), doi:10.1021/acs.jpcb.6c02719.
+
+\bibitem{AustinKloppe2026}
+A.~Austin-Kloppe, N.~DeGroot, B.~Dhakal, J.~Sager, L.~Phan, S.~Poormoghim, and Y.~Lu,
+``Free energy relationship analysis for temperature dependence of hydride kinetic isotope effects of NADH/NAD+ model reactions: implication for barrier compression by enzyme dynamics,''
+\emph{Chem.\ Sci.}\ \textbf{17}(25), 12440--12450 (2026), doi:10.1039/d6sc01847e.
+
+\bibitem{Soudackov2015}
+A.~V.~Soudackov and S.~Hammes-Schiffer,
+``Nonadiabatic rate constants for proton transfer and proton-coupled electron transfer reactions in solution: Effects of quadratic term in the vibronic coupling expansion,''
+\emph{J.\ Chem.\ Phys.}\ \textbf{143}, 194101 (2015), doi:10.1063/1.4935045.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this proof or software, please cite it as below."
+title: "Strict Positivity of the Total Isotopic Activation-Energy Difference in the Barrier-Collapse Eckart Model (PC-90908)"
+type: software
+authors:
+  - family-names: Chen
+    given-names: Bo
+    affiliation: "University of Hong Kong"
+date-released: "2026-12-26"
+license: "CC-BY-4.0"
+keywords:
+  - "kinetic isotope effect"
+  - "Eckart tunneling"
+  - "donor-acceptor distance"
+  - "interval arithmetic"
+  - "PC-90908"
